@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Web Explorers Quiz: HTML, CSS, Internet & Web Design</title>
+<style>
+  :root{
+    --purple:#6c4fd0;
+    --pink:#ff5da2;
+    --yellow:#ffc93c;
+    --blue:#3ec1f2;
+    --green:#3ec97a;
+    --orange:#ff9843;
+    --red:#ff5a5a;
+    --bg:#fef6ec;
+    --ink:#2e2440;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Comic Sans MS","Trebuchet MS",sans-serif;
+    background:
+      radial-gradient(circle at 10% 10%, #ffe1f0 0%, transparent 40%),
+      radial-gradient(circle at 90% 20%, #e0f7ff 0%, transparent 40%),
+      radial-gradient(circle at 50% 90%, #fff5d6 0%, transparent 40%),
+      var(--bg);
+    color:var(--ink);
+    padding:2rem 1rem 5rem;
+  }
+  .wrap{max-width:740px;margin:0 auto;}
+  header{margin-bottom:1.5rem;text-align:center;}
+  h1{
+    font-size:2rem;
+    margin:0 0 .3rem;
+    color:var(--purple);
+    text-shadow:2px 2px 0 var(--yellow);
+  }
+  header p{color:#6b5f8a;font-size:1.05rem;margin:0;}
+  .progress-bar{
+    height:14px;background:#e9e0f7;border-radius:20px;overflow:hidden;
+    margin:1.3rem 0 0;border:2px solid var(--purple);
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--pink), var(--yellow), var(--blue));
+    width:0%;
+    transition:width .3s ease;
+    border-radius:20px;
+  }
+  .progress-label{
+    font-size:.9rem;color:#6b5f8a;font-weight:bold;
+    text-align:center;margin-top:.4rem;
+  }
+  .section-divider{
+    margin:2rem 0 1rem;
+    font-size:1.05rem;
+    font-weight:bold;
+    color:#fff;
+    background:var(--purple);
+    padding:.6rem 1rem;
+    border-radius:14px;
+    text-align:center;
+    box-shadow:0 4px 0 #4a35a0;
+  }
+  .question-card{
+    background:#fff;
+    border:3px solid #e9e0f7;
+    border-radius:18px;
+    padding:1.4rem 1.4rem 1.2rem;
+    margin-bottom:1.1rem;
+    box-shadow:0 4px 0 #e9e0f7;
+  }
+  .q-tag{
+    display:inline-block;
+    font-size:.75rem;
+    font-weight:bold;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    color:#fff;
+    padding:.25rem .7rem;
+    border-radius:20px;
+    margin-bottom:.7rem;
+  }
+  .q-tag.html-tag{background:var(--pink);}
+  .q-tag.css-tag{background:var(--blue);}
+  .q-tag.internet-tag{background:var(--green);}
+  .q-tag.design-tag{background:var(--orange);}
+  .q-emoji{font-size:1.2rem;margin-right:.3rem;}
+  .q-text{font-size:1.1rem;line-height:1.4;margin:0 0 .9rem;font-weight:bold;}
+  .options{display:flex;flex-direction:column;gap:.55rem;}
+  .option{
+    display:flex;align-items:flex-start;gap:.6rem;
+    padding:.65rem .8rem;
+    border:2.5px solid #e9e0f7;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:1rem;
+    transition:border-color .15s, background .15s, transform .1s;
+  }
+  .option:hover{border-color:var(--purple);transform:translateX(2px);}
+  .option input{margin-top:.2rem;accent-color:var(--purple);flex-shrink:0;transform:scale(1.2);}
+  .option.selected{
+    border-color:var(--purple);
+    background:#f2ecff;
+  }
+  .option.correct-answer{
+    border-color:var(--green);
+    background:#e5faf0;
+  }
+  .option.wrong-answer{
+    border-color:var(--red);
+    background:#ffecec;
+  }
+  .mark{
+    font-weight:bold;
+    margin-left:auto;
+    font-size:.85rem;
+    white-space:nowrap;
+  }
+  .mark.good{color:#279a5c;}
+  .mark.bad{color:#d63c3c;}
+
+  .submit-row{text-align:center;margin-top:1.8rem;}
+  button{
+    font-family:inherit;
+    background:var(--purple);
+    color:#fff;
+    border:none;
+    padding:.9rem 2.4rem;
+    font-size:1.1rem;
+    font-weight:bold;
+    border-radius:30px;
+    cursor:pointer;
+    box-shadow:0 4px 0 #4a35a0;
+  }
+  button:active{transform:translateY(2px);box-shadow:0 2px 0 #4a35a0;}
+  button.secondary{
+    background:#fff;
+    color:var(--purple);
+    border:2.5px solid var(--purple);
+    box-shadow:0 4px 0 #e9e0f7;
+    margin-right:.6rem;
+  }
+  button:disabled{background:#cfc4e8;box-shadow:none;cursor:not-allowed;}
+
+  .unanswered-note{
+    text-align:center;
+    color:var(--red);font-size:.9rem;margin-top:.7rem;font-weight:bold;
+  }
+
+  #results{display:none;text-align:center;}
+  .score-circle{
+    width:170px;height:170px;border-radius:50%;
+    border:10px solid var(--purple);
+    background:#fff;
+    margin:1.5rem auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:0 6px 0 #e9e0f7;
+  }
+  .score-circle .num{font-size:2.6rem;font-weight:bold;color:var(--purple);}
+  .score-circle .den{font-size:1rem;color:#6b5f8a;}
+  #results .verdict{font-size:1.5rem;margin-bottom:.3rem;font-weight:bold;color:var(--purple);}
+  #results .breakdown{
+    color:#6b5f8a;font-size:1rem;margin-bottom:1.5rem;font-weight:bold;line-height:1.8;
+  }
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🌐 Web Explorers Quiz! 🌐</h1>
+    <p>60 super easy questions about HTML, CSS, the Internet & Web Design ✨</p>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 60 answered</div>
+  </header>
+
+  <div id="quizForm"></div>
+
+  <div class="submit-row" id="submitRow">
+    <button id="submitBtn">🚀 Submit My Answers!</button>
+    <div class="unanswered-note hidden" id="unansweredNote"></div>
+  </div>
+
+  <div id="results">
+    <div class="verdict" id="verdictText"></div>
+    <div class="score-circle">
+      <div class="num" id="scoreNum">0</div>
+      <div class="den">out of 60</div>
+    </div>
+    <div class="breakdown" id="breakdownText"></div>
+    <button class="secondary" id="reviewBtn">🔍 See My Answers</button>
+    <button id="retryBtn">🔁 Try Again</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  // ---- HTML (14) ----
+  {cat:"HTML", emoji:"🏷️", q:"What does HTML help us build?", options:["Video games only","Webpages","Music songs","Phone calls"], answer:1},
+  {cat:"HTML", emoji:"📐", q:"HTML is made up of little instructions called...?", options:["Tags","Boxes","Wires","Buttons"], answer:0},
+  {cat:"HTML", emoji:"🏠", q:"Which tag holds ALL the stuff you can see on a webpage?", options:["<head>","<body>","<title>","<foot>"], answer:1},
+  {cat:"HTML", emoji:"📢", q:"Which tag makes the BIGGEST heading on a page?", options:["<h1>","<h6>","<small>","<big>"], answer:0},
+  {cat:"HTML", emoji:"📝", q:"Which tag is used to write a paragraph of text?", options:["<p>","<text>","<write>","<para>"], answer:0},
+  {cat:"HTML", emoji:"🔗", q:"Which tag turns words into a clickable link?", options:["<link>","<a>","<click>","<go>"], answer:1},
+  {cat:"HTML", emoji:"🖼️", q:"Which tag is used to add a picture to a webpage?", options:["<pic>","<photo>","<img>","<image>"], answer:2},
+  {cat:"HTML", emoji:"⚫", q:"Which tag makes a list with bullet points?", options:["<ol>","<ul>","<dot>","<list>"], answer:1},
+  {cat:"HTML", emoji:"🔢", q:"Which tag makes a list with numbers (1, 2, 3)?", options:["<ul>","<ol>","<num>","<count>"], answer:1},
+  {cat:"HTML", emoji:"💪", q:"Which tag makes text look BOLD?", options:["<b>","<big>","<bold>","<strong text>"], answer:0},
+  {cat:"HTML", emoji:"↩️", q:"Which tag moves text down to a new line?", options:["<newline>","<down>","<br>","<next>"], answer:2},
+  {cat:"HTML", emoji:"🤫", q:"How do you write a note in HTML that doesn't show up on the page?", options:["<!-- note -->","// note","* note *","# note"], answer:0},
+  {cat:"HTML", emoji:"🎬", q:"Which tag can play a video on a webpage?", options:["<movie>","<video>","<play>","<film>"], answer:1},
+  {cat:"HTML", emoji:"🆔", q:"HTML tags are also called...?", options:["Elements","Colors","Fonts","Files"], answer:0},
+  {cat:"HTML", emoji:"📁", q:"Which tag is often used as a plain box to group other things together?", options:["<div>","<box>","<group>","<holder>"], answer:0},
+  {cat:"HTML", emoji:"🎯", q:"Which tag makes a clickable button?", options:["<click>","<button>","<press>","<tap>"], answer:1},
+  {cat:"HTML", emoji:"☑️", q:"Which tag lets you type your name into a webpage?", options:["<input>","<type>","<write>","<box>"], answer:0},
+  {cat:"HTML", emoji:"📋", q:"Which tag is used for ONE item inside a list?", options:["<item>","<li>","<point>","<row>"], answer:1},
+  {cat:"HTML", emoji:"📊", q:"Which tag is used to start a table?", options:["<table>","<grid>","<chart>","<box>"], answer:0},
+  {cat:"HTML", emoji:"➡️", q:"Which tag makes a ROW inside a table?", options:["<td>","<tr>","<row>","<line>"], answer:1},
+  {cat:"HTML", emoji:"🧾", q:"What is the very first line of an HTML page usually called?", options:["The DOCTYPE","The starter","The launcher","The intro tag"], answer:0},
+  {cat:"HTML", emoji:"🌈", q:"Which tag makes text look slanted (italic)?", options:["<slant>","<i>","<lean>","<curve>"], answer:1},
+  {cat:"HTML", emoji:"📮", q:"Which tag wraps around a whole form where people can fill in information?", options:["<form>","<fill>","<data>","<input>"], answer:0},
+  {cat:"HTML", emoji:"🔍", q:"Which attribute on an image tag describes it for people who can't see it?", options:["alt","src","desc","info"], answer:0},
+
+  // ---- CSS (14) ----
+  {cat:"CSS", emoji:"🎨", q:"What does CSS help us do to a webpage?", options:["Make it look pretty with colors and style","Make it play sounds","Send emails","Save files"], answer:0},
+  {cat:"CSS", emoji:"🖌️", q:"Which CSS property changes the color of text?", options:["text-color","color","font-color","ink"], answer:1},
+  {cat:"CSS", emoji:"🌈", q:"Which CSS property changes the BACKGROUND color?", options:["background-color","bg-color","backcolor","paint"], answer:0},
+  {cat:"CSS", emoji:"🔠", q:"Which CSS property changes how BIG the text is?", options:["text-size","font-size","big-text","word-size"], answer:1},
+  {cat:"CSS", emoji:"📏", q:"Which CSS property makes space OUTSIDE a box?", options:["margin","padding","gap","space"], answer:0},
+  {cat:"CSS", emoji:"🧱", q:"Which CSS property makes space INSIDE a box, around the words?", options:["margin","padding","inside","fill"], answer:1},
+  {cat:"CSS", emoji:"🔲", q:"Which CSS property draws a line around a box?", options:["line","edge","border","frame"], answer:2},
+  {cat:"CSS", emoji:"🎈", q:"Which property rounds the corners of a box?", options:["round-corner","border-radius","corner-curve","box-round"], answer:1},
+  {cat:"CSS", emoji:"🔤", q:"Which CSS property changes the style of the letters (the font)?", options:["font-family","letter-style","text-type","word-shape"], answer:0},
+  {cat:"CSS", emoji:"↔️", q:"Which CSS property sets how WIDE a box is?", options:["width","wide","size","length"], answer:0},
+  {cat:"CSS", emoji:"↕️", q:"Which CSS property sets how TALL a box is?", options:["height","tall","length","size"], answer:0},
+  {cat:"CSS", emoji:"👻", q:"Which CSS property makes something see-through?", options:["see-through","opacity","clear","invisible"], answer:1},
+  {cat:"CSS", emoji:"🖱️", q:"Which CSS trick changes how something looks when your mouse is over it?", options:[":hover",":mouse",":over",":point"], answer:0},
+  {cat:"CSS", emoji:"🧩", q:"In CSS, what do we call the words used to pick which HTML tag to style?", options:["A selector","A picker","A finder","A tag-catcher"], answer:0},
+
+  // ---- What is the Internet? (11) ----
+  {cat:"Internet", emoji:"🌍", q:"What is the internet?", options:["A single computer","A huge network that connects computers all around the world","A type of website","A video game"], answer:1},
+  {cat:"Internet", emoji:"🧭", q:"What do we use to look at websites, like Chrome or Safari?", options:["A browser","A printer","A keyboard","A charger"], answer:0},
+  {cat:"Internet", emoji:"📫", q:"What is a website's special address called?", options:["A URL","A password","A file","A cookie"], answer:0},
+  {cat:"Internet", emoji:"📶", q:"What lets your phone or computer connect to the internet without wires?", options:["Wi-Fi","A charger","A mouse","A speaker"], answer:0},
+  {cat:"Internet", emoji:"🔍", q:"What do we use to find things on the internet, like Google?", options:["A search engine","A calculator","A camera","A microphone"], answer:0},
+  {cat:"Internet", emoji:"📄", q:"What do we call one single page you visit on a website?", options:["A web page","A folder","A cookie","A tab only"], answer:0},
+  {cat:"Internet", emoji:"👆", q:"What do we call it when you click on words or a picture that takes you somewhere else?", options:["A hyperlink","A hyper-jump","A super-click","A page-flip"], answer:0},
+  {cat:"Internet", emoji:"🔒", q:"What does a little padlock 🔒 next to a website's address usually mean?", options:["The website is broken","The website is safe and secure","The website is very old","The website is offline"], answer:1},
+  {cat:"Internet", emoji:"⬇️", q:"What is it called when you save a file from the internet onto your device?", options:["Downloading","Uploading","Deleting","Printing"], answer:0},
+  {cat:"Internet", emoji:"⬆️", q:"What is it called when you send a file from your device to the internet?", options:["Downloading","Uploading","Sleeping","Closing"], answer:1},
+  {cat:"Internet", emoji:"📧", q:"What do people use to send digital letters to each other?", options:["Email","A fax machine","A radio","A doorbell"], answer:0},
+
+  // ---- What is Web Design? (11) ----
+  {cat:"Web Design", emoji:"🎨", q:"What is web design?", options:["Planning and creating how a website looks and works","Fixing broken toys","Cooking food","Painting a house"], answer:0},
+  {cat:"Web Design", emoji:"🖍️", q:"Who is a person that designs how websites look called?", options:["A web designer","A firefighter","A pilot","A librarian"], answer:0},
+  {cat:"Web Design", emoji:"📱", q:"Why do web designers make sure a website works well on phones AND computers?", options:["So everyone can use the website easily, no matter their device","Because phones don't need websites","To make the website slower","Because computers can't show websites"], answer:0},
+  {cat:"Web Design", emoji:"🖼️", q:"What are the empty spaces on a webpage (without text or pictures) sometimes called?", options:["Whitespace","Blackspace","Deadspace","Airspace"], answer:0},
+  {cat:"Web Design", emoji:"🧷", q:"Why do web designers choose colors carefully for a website?", options:["To make the website easy and nice to look at","To make the website invisible","To slow down the website","Colors don't matter at all"], answer:0},
+  {cat:"Web Design", emoji:"🔠", q:"What do we call the style of lettering used on a webpage?", options:["Font","Ink","Brush","Marker"], answer:0},
+  {cat:"Web Design", emoji:"🧱", q:"Before building a website, designers often draw a simple sketch of the layout. What is this called?", options:["A wireframe","A treasure map","A comic strip","A recipe"], answer:0},
+  {cat:"Web Design", emoji:"👆", q:"What is a button labeled 'Click Here!' or 'Sign Up!' meant to do?", options:["Encourage you to do something on the website","Turn off the website","Hide the website","Delete the website"], answer:0},
+  {cat:"Web Design", emoji:"🧑‍🦽", q:"Why do good web designers make sure websites are easy to use for people with disabilities?", options:["So everyone can use and enjoy the website","It's not important","To make the website harder to use","To confuse visitors"], answer:0},
+  {cat:"Web Design", emoji:"🗂️", q:"Why do web designers organize a website into sections like a header, menu, and footer?", options:["To help visitors find things easily","To make the website messier","To hide information","To slow the website down"], answer:0},
+  {cat:"Web Design", emoji:"🖱️", q:"What do we call it when a website changes its layout to fit different screen sizes, like phones and tablets?", options:["Responsive design","Robot design","Random design","Rainbow design"], answer:0}
+];
+
+const categoryOrder = ["HTML", "CSS", "Internet", "Web Design"];
+const categoryLabels = {
+  "HTML": "Part 1 · HTML Basics",
+  "CSS": "Part 2 · CSS Basics",
+  "Internet": "Part 3 · What Is the Internet?",
+  "Web Design": "Part 4 · What Is Web Design?"
+};
+const categoryTagClass = {
+  "HTML": "html-tag",
+  "CSS": "css-tag",
+  "Internet": "internet-tag",
+  "Web Design": "design-tag"
+};
+
+const form = document.getElementById('quizForm');
+const progressFill = document.getElementById('progressFill');
+const progressLabel = document.getElementById('progressLabel');
+const submitBtn = document.getElementById('submitBtn');
+const unansweredNote = document.getElementById('unansweredNote');
+const submitRow = document.getElementById('submitRow');
+const resultsDiv = document.getElementById('results');
+const scoreNum = document.getElementById('scoreNum');
+const verdictText = document.getElementById('verdictText');
+const breakdownText = document.getElementById('breakdownText');
+const reviewBtn = document.getElementById('reviewBtn');
+const retryBtn = document.getElementById('retryBtn');
+
+let userAnswers = new Array(questions.length).fill(null);
+let submitted = false;
+
+function renderQuiz(){
+  form.innerHTML = '';
+  let lastCat = null;
+  questions.forEach((item, qi) => {
+    if(item.cat !== lastCat){
+      const divider = document.createElement('div');
+      divider.className = 'section-divider';
+      divider.textContent = categoryLabels[item.cat];
+      form.appendChild(divider);
+      lastCat = item.cat;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = 'card-' + qi;
+
+    const tag = document.createElement('span');
+    tag.className = 'q-tag ' + categoryTagClass[item.cat];
+    tag.textContent = item.cat + ' · Q' + (qi+1);
+    card.appendChild(tag);
+
+    const qText = document.createElement('p');
+    qText.className = 'q-text';
+    qText.innerHTML = '<span class="q-emoji">' + item.emoji + '</span>' + item.q;
+    card.appendChild(qText);
+
+    const optsWrap = document.createElement('div');
+    optsWrap.className = 'options';
+
+    item.options.forEach((opt, oi) => {
+      const label = document.createElement('label');
+      label.className = 'option';
+      label.id = 'opt-' + qi + '-' + oi;
+
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'q' + qi;
+      input.value = oi;
+      input.addEventListener('change', () => selectAnswer(qi, oi));
+
+      const span = document.createElement('span');
+      span.textContent = opt;
+
+      label.appendChild(input);
+      label.appendChild(span);
+      optsWrap.appendChild(label);
+    });
+
+    card.appendChild(optsWrap);
+    form.appendChild(card);
+  });
+}
+
+function selectAnswer(qi, oi){
+  if(submitted) return;
+  userAnswers[qi] = oi;
+  document.querySelectorAll('#card-' + qi + ' .option').forEach(el => el.classList.remove('selected'));
+  document.getElementById('opt-' + qi + '-' + oi).classList.add('selected');
+  updateProgress();
+}
+
+function updateProgress(){
+  const answered = userAnswers.filter(a => a !== null).length;
+  progressFill.style.width = (answered / questions.length * 100) + '%';
+  progressLabel.textContent = answered + ' / ' + questions.length + ' answered';
+}
+
+function computeScore(){
+  const byCategory = {};
+  categoryOrder.forEach(c => byCategory[c] = {correct:0, total:0});
+  let score = 0;
+  questions.forEach((item, qi) => {
+    byCategory[item.cat].total++;
+    if(userAnswers[qi] === item.answer){
+      score++;
+      byCategory[item.cat].correct++;
+    }
+  });
+  return {score, byCategory};
+}
+
+function showReview(){
+  questions.forEach((item, qi) => {
+    item.options.forEach((opt, oi) => {
+      const optEl = document.getElementById('opt-' + qi + '-' + oi);
+      const input = optEl.querySelector('input');
+      input.disabled = true;
+      optEl.classList.remove('selected');
+      optEl.querySelector('.mark')?.remove();
+
+      if(oi === item.answer){
+        optEl.classList.add('correct-answer');
+        const m = document.createElement('span');
+        m.className = 'mark good';
+        m.textContent = '✓ Correct';
+        optEl.appendChild(m);
+      } else if(oi === userAnswers[qi] && userAnswers[qi] !== item.answer){
+        optEl.classList.add('wrong-answer');
+        const m = document.createElement('span');
+        m.className = 'mark bad';
+        m.textContent = '✗ Oops';
+        optEl.appendChild(m);
+      }
+    });
+  });
+}
+
+submitBtn.addEventListener('click', () => {
+  const unanswered = userAnswers.filter(a => a === null).length;
+  if(unanswered > 0){
+    unansweredNote.classList.remove('hidden');
+    unansweredNote.textContent = `🙋 Almost there! Please answer every question first. (${unanswered} left)`;
+    const firstUnanswered = userAnswers.findIndex(a => a === null);
+    document.getElementById('card-' + firstUnanswered).scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  submitted = true;
+  unansweredNote.classList.add('hidden');
+  submitRow.classList.add('hidden');
+
+  const {score, byCategory} = computeScore();
+  showReview();
+
+  scoreNum.textContent = score;
+  const pct = Math.round(score / questions.length * 100);
+  let verdict;
+  if(pct >= 90) verdict = "🏆 Wow, Web Explorer Champion!";
+  else if(pct >= 75) verdict = "🎉 Awesome job, Code Star!";
+  else if(pct >= 50) verdict = "💪 Great effort, keep practicing!";
+  else verdict = "📘 Nice try! Let's learn some more!";
+  verdictText.textContent = verdict;
+
+  breakdownText.innerHTML = `You scored ${pct}%<br>` + categoryOrder.map(c =>
+    `${categoryLabels[c].split('· ')[1]}: ${byCategory[c].correct}/${byCategory[c].total}`
+  ).join('<br>');
+
+  resultsDiv.style.display = 'block';
+  resultsDiv.scrollIntoView({behavior:'smooth'});
+});
+
+reviewBtn.addEventListener('click', () => {
+  form.scrollIntoView({behavior:'smooth'});
+});
+
+retryBtn.addEventListener('click', () => {
+  userAnswers = new Array(questions.length).fill(null);
+  submitted = false;
+  resultsDiv.style.display = 'none';
+  submitRow.classList.remove('hidden');
+  renderQuiz();
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+renderQuiz();
+updateProgress();
+</script>
+</body>
+</html>
